@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { PRIVACY_PATH, privacyPublished } from '../../lib/privacy.ts';
+import { TERMS_PATH, termsPublished } from '../../lib/terms.ts';
 
 export const DISCLAIMER =
   'For entertainment and self-reflection. Not a substitute for professional medical, legal, financial or psychological advice.';
@@ -26,6 +27,14 @@ export function Footer() {
               {' · '}
               <Link to={PRIVACY_PATH} className="underline">
                 Privacy
+              </Link>
+            </>
+          )}
+          {termsPublished() && (
+            <>
+              {' · '}
+              <Link to={TERMS_PATH} className="underline">
+                Terms
               </Link>
             </>
           )}

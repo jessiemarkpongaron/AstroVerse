@@ -1,0 +1,99 @@
+{
+  "review": "draft",
+  "updated": "2026-11-29",
+  "intro": "These terms explain how AstroVerse works and what you can expect from us. By using AstroVerse, you agree to them. We've kept them short and in plain words.",
+  "sections": [
+    {
+      "heading": "Who we are",
+      "items": [
+        "AstroVerse is an astrology website run by DigitalVerse Solutions in the Philippines."
+      ]
+    },
+    {
+      "heading": "For entertainment and reflection",
+      "items": [
+        "Charts are calculated from real planet positions. What they mean is a matter of astrological tradition, not science.",
+        "Readings, horoscopes and forecasts are for entertainment and self-reflection. They are not medical, legal, financial, career or psychological advice.",
+        "Please don't make important decisions based only on a reading. You are responsible for the choices you make."
+      ]
+    },
+    {
+      "heading": "Your account",
+      "items": [
+        "You can use most of AstroVerse without an account. An account lets you save charts and buy AI readings.",
+        "Keep access to your email or Google account safe, since that's how you sign in.",
+        "If you're under 18, please ask a parent or guardian before you create an account.",
+        "You can delete your account at any time from My charts."
+      ]
+    },
+    {
+      "heading": "Other people's charts",
+      "items": [
+        "Save someone else's chart only with their permission.",
+        "Readings about relationships describe tendencies. Please don't use them to pressure, judge or control anyone."
+      ]
+    },
+    {
+      "heading": "Fair use",
+      "items": [
+        "Don't misuse AstroVerse: no fake payment references, no attempts to break into accounts or systems, and no automated copying of the site.",
+        "If an account breaks these rules, we may ban or delete it."
+      ]
+    },
+    {
+      "heading": "Paid AI readings",
+      "items": [
+        "An AI reading costs ₱{price} per saved chart. You pay with the InstaPay QR on the reading page (GCash, Maya or a bank app), then enter the reference number from your receipt.",
+        "We check each payment by hand. Your reading unlocks once we approve it, usually within a day.",
+        "If we can't find a payment that matches your reference number and amount, we'll mark it as not found, and you can send the correct reference number again.",
+        "One payment unlocks AI readings for that one chart. Opening your reading again later is free while the chart is in your account.",
+        "AI readings are written by an AI model from your chart's placements. Each one is checked against our content rules, but it may still contain mistakes.",
+        "To keep the service fair, each account can create up to {dailyLimit} new AI readings a day."
+      ]
+    },
+    {
+      "heading": "Refunds",
+      "items": [
+        "If we approve your payment but can't deliver your AI reading because of a problem on our side, we'll refund the ₱{price} to the account you paid from.",
+        "Once your AI reading has been delivered, the payment can't be refunded.",
+        "If you delete the chart or your account, its readings are deleted too, and the payment can't be refunded.",
+        "Tips sent from the Support page are voluntary, don't unlock anything and can't be refunded."
+      ]
+    },
+    {
+      "heading": "Content",
+      "items": [
+        "The AstroVerse website, design and reading texts belong to DigitalVerse Solutions.",
+        "Your readings are for your personal use. You're welcome to share them, including the Big Three image."
+      ]
+    },
+    {
+      "heading": "Availability and changes",
+      "items": [
+        "We work to keep AstroVerse running smoothly, but it may sometimes be unavailable or have errors.",
+        "We may change or remove features, or change prices. A price change never affects a payment we've already approved."
+      ]
+    },
+    {
+      "heading": "Limits of our responsibility",
+      "items": [
+        "As far as Philippine law allows, we're not responsible for decisions you make based on AstroVerse, or for indirect losses.",
+        "If we are responsible for a problem with a paid reading, the most we'll owe is the amount you paid for it."
+      ]
+    },
+    {
+      "heading": "Privacy",
+      "items": ["How we handle your data is explained on our Privacy page."]
+    },
+    {
+      "heading": "Governing law",
+      "items": ["These terms are governed by the laws of the Republic of the Philippines."]
+    },
+    {
+      "heading": "Changes to these terms",
+      "items": [
+        "If we change these terms, we'll update this page and the date at the top. Using AstroVerse after a change means you accept the new terms."
+      ]
+    }
+  ]
+}

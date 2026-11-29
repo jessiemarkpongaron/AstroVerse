@@ -17,6 +17,7 @@ import {
   type PageMeta,
 } from './lib/signPages.ts';
 import { PRIVACY_META, privacyPublished } from './lib/privacy.ts';
+import { TERMS_META, termsPublished } from './lib/terms.ts';
 
 export { SITE_URL };
 
@@ -27,6 +28,7 @@ export function pages(): PageMeta[] {
     HOROSCOPE_INDEX_META,
     ...ALL_SIGNS.map(horoscopeMeta),
     ...(privacyPublished() ? [PRIVACY_META] : []),
+    ...(termsPublished() ? [TERMS_META] : []),
   ];
 }
 

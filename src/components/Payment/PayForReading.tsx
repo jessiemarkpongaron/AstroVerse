@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { DateTime } from 'luxon';
+import { Link } from 'react-router';
+import { TERMS_PATH, termsPublished } from '../../lib/terms.ts';
 import {
   AI_READING_PRICE_PESOS,
   PaymentError,
@@ -146,6 +148,14 @@ export function PayForReading({ client, chartId, unlock, onChange }: Props) {
       <p className="text-xs text-slate-600 dark:text-slate-400">
         We check each payment by hand, so your reading unlocks after approval, usually within a day.
         If we can’t find your payment, we’ll ask you to check the reference number.
+        {termsPublished() && (
+          <>
+            {' '}
+            <Link to={TERMS_PATH} className="underline">
+              Terms and refunds
+            </Link>
+          </>
+        )}
       </p>
     </section>
   );
