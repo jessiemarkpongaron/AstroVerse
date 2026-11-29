@@ -89,7 +89,7 @@ describe('ReadingPage (AI)', () => {
   it('shows a cached reading straight away, without asking for a new one', async () => {
     readings.findCachedReading.mockResolvedValue({ ...loaded, cached: true });
     open();
-    expect(await screen.findByRole('heading', { name: 'Mama’s full reading' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Mama’s AI reading' })).toBeInTheDocument();
     expect(await screen.findByRole('region', { name: 'Summary' })).toHaveTextContent(
       /curious, quick and warm/,
     );
@@ -178,7 +178,7 @@ describe('ReadingPage (AI)', () => {
     });
     open();
     expect(
-      await screen.findByRole('heading', { name: /Unlock your AI reading · ₱99/ }),
+      await screen.findByRole('heading', { name: /Unlock this chart · ₱99/ }),
     ).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /InstaPay QR code/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Write my reading' })).toBeNull();
@@ -236,8 +236,6 @@ describe('ReadingPage (AI)', () => {
     );
     open();
     fireEvent.click(await screen.findByRole('button', { name: 'Write my reading' }));
-    expect(
-      await screen.findByRole('heading', { name: /Unlock your AI reading/ }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Unlock this chart/ })).toBeInTheDocument();
   });
 });

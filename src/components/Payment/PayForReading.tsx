@@ -33,13 +33,13 @@ export function PayForReading({ client, chartId, unlock, onChange }: Props) {
     return (
       <section
         aria-label="Payment waiting for approval"
-        className="space-y-3 rounded-2xl border border-gold p-4"
+        className="space-y-3 rounded-2xl border border-gold p-4 print:hidden"
       >
         <p className="font-semibold">Thank you! We’re checking your payment.</p>
         <p className="text-sm leading-relaxed">
           Reference <strong className="break-all">{unlock.reference}</strong>, sent{' '}
           {DateTime.fromISO(unlock.createdAt, { zone: 'Asia/Manila' }).toFormat('MMM d, h:mm a')}.
-          Your reading unlocks as soon as it’s approved, usually within a day. You can close this
+          Your readings unlock as soon as it’s approved, usually within a day. You can close this
           page and come back from My charts.
         </p>
         <button
@@ -75,13 +75,17 @@ export function PayForReading({ client, chartId, unlock, onChange }: Props) {
   }
 
   return (
-    <section aria-labelledby="pay-heading" className="space-y-4 rounded-2xl border border-gold p-4">
+    <section
+      aria-labelledby="pay-heading"
+      className="space-y-4 rounded-2xl border border-gold p-4 print:hidden"
+    >
       <div className="space-y-1">
         <h2 id="pay-heading" className="text-lg font-semibold">
-          Unlock your AI reading · ₱{AI_READING_PRICE_PESOS}
+          Unlock this chart · ₱{AI_READING_PRICE_PESOS}
         </h2>
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          One payment unlocks the AI reading for this chart. Opening it again later is free.
+          One payment unlocks the full reading and the AI reading for this chart, with PDF
+          downloads. Opening them again later is free.
         </p>
       </div>
 
@@ -146,7 +150,7 @@ export function PayForReading({ client, chartId, unlock, onChange }: Props) {
         </button>
       </form>
       <p className="text-xs text-slate-600 dark:text-slate-400">
-        We check each payment by hand, so your reading unlocks after approval, usually within a day.
+        We check each payment by hand, so your readings unlock after approval, usually within a day.
         If we can’t find your payment, we’ll ask you to check the reference number.
         {termsPublished() && (
           <>

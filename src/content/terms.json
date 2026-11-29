@@ -1,6 +1,6 @@
 {
   "review": "approved",
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
   "intro": "These terms explain how AstroVerse works and what you can expect from us. By using AstroVerse, you agree to them. We've kept them short and in plain words.",
   "sections": [
     {
@@ -20,7 +20,7 @@
     {
       "heading": "Your account",
       "items": [
-        "You can use most of AstroVerse without an account. An account lets you save charts and buy AI readings.",
+        "You can use most of AstroVerse without an account. An account lets you save charts and unlock readings.",
         "Keep access to your email or Google account safe, since that's how you sign in.",
         "If you're under 18, please ask a parent or guardian before you create an account.",
         "You can delete your account at any time from My charts."
@@ -41,12 +41,13 @@
       ]
     },
     {
-      "heading": "Paid AI readings",
+      "heading": "Paid readings",
       "items": [
-        "An AI reading costs ₱{price} per saved chart. You pay with the InstaPay QR on the reading page (GCash, Maya or a bank app), then enter the reference number from your receipt.",
-        "We check each payment by hand. Your reading unlocks once we approve it, usually within a day.",
+        "Unlocking a saved chart costs ₱{price}. It unlocks that chart's full reading and AI reading, and lets you save them as PDF. The first part of the full reading is a free preview.",
+        "You pay with the InstaPay QR on the reading page (GCash, Maya or a bank app), then enter the reference number from your receipt.",
+        "We check each payment by hand. Your readings unlock once we approve it, usually within a day.",
         "If we can't find a payment that matches your reference number and amount, we'll mark it as not found, and you can send the correct reference number again.",
-        "One payment unlocks AI readings for that one chart. Opening your reading again later is free while the chart is in your account.",
+        "One payment unlocks one chart. Opening its readings again later is free while the chart is in your account.",
         "AI readings are written by an AI model from your chart's placements. Each one is checked against our content rules, but it may still contain mistakes.",
         "To keep the service fair, each account can create up to {dailyLimit} new AI readings a day."
       ]
@@ -54,8 +55,8 @@
     {
       "heading": "Refunds",
       "items": [
-        "If we approve your payment but can't deliver your AI reading because of a problem on our side, we'll refund the ₱{price} to the account you paid from.",
-        "Once your AI reading has been delivered, the payment can't be refunded.",
+        "If we approve your payment but can't deliver your readings because of a problem on our side, we'll refund the ₱{price} to the account you paid from.",
+        "Once your readings have been unlocked, the payment can't be refunded.",
         "If you delete the chart or your account, its readings are deleted too, and the payment can't be refunded.",
         "Tips sent from the Support page are voluntary, don't unlock anything and can't be refunded."
       ]

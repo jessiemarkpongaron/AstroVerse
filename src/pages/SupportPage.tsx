@@ -7,7 +7,7 @@ const QR_SRC = '/images/gcash-qr.png';
 const META = {
   title: 'Support AstroVerse',
   description:
-    'AstroVerse is free. If it helped you, you can send a tip by GCash, Maya or any bank app through InstaPay QR.',
+    'Most of AstroVerse is free. If it helped you, you can send a tip by GCash, Maya or any bank app through InstaPay QR.',
   path: '/support',
 };
 
@@ -19,8 +19,9 @@ export function SupportPage() {
       <header className="space-y-2">
         <h1 className="text-2xl font-bold tracking-tight">Support AstroVerse</h1>
         <p className="leading-relaxed">
-          Everything on AstroVerse is free, and it stays free. If it brought you a smile or a moment
-          of reflection, you can send a tip of any amount. Salamat!
+          Your birth chart, Big Three, daily horoscopes, forecast and career reading are free. If
+          AstroVerse brought you a smile or a moment of reflection, you can send a tip of any
+          amount. Salamat!
         </p>
       </header>
 
@@ -63,7 +64,7 @@ export function SupportPage() {
 
       <p className="text-xs text-slate-600 dark:text-slate-400">
         Tips are voluntary thank-yous: they don’t unlock anything, and AstroVerse never asks for
-        your account details. We can’t refund tips. Buying an AI reading? Pay from that chart’s
+        your account details. We can’t refund tips. Unlocking a chart? Pay from that chart’s full
         reading page so we can match your payment.
       </p>
 

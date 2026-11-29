@@ -11,6 +11,17 @@ vi.mock('../lib/charts.ts', async (orig) => ({
   ...(await orig<typeof import('../lib/charts.ts')>()),
   ...charts,
 }));
+const payments = vi.hoisted(() => ({ getUnlockStatus: vi.fn(), requestUnlock: vi.fn() }));
+vi.mock('../lib/payments.ts', async (orig) => ({
+  ...(await orig<typeof import('../lib/payments.ts')>()),
+  ...payments,
+}));
+const admin = vi.hoisted(() => ({ isAdmin: vi.fn() }));
+vi.mock('../lib/admin.ts', async (orig) => ({
+  ...(await orig<typeof import('../lib/admin.ts')>()),
+  ...admin,
+}));
+const APPROVED = { status: 'approved', reference: 'REF123456', createdAt: '2026-11-28T02:00:00Z' };
 
 const input: BirthInput = {
   date: '1990-05-31',
@@ -40,14 +51,20 @@ const row: ChartRow = {
   created_at: '2026-11-18T00:00:00Z',
 };
 
+const saved = { input, name: 'Mama', savedChartId: 'chart-1' };
+
 function Where() {
   return <output data-testid="where">{useLocation().pathname}</output>;
 }
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  admin.isAdmin.mockResolvedValue(false);
+  payments.getUnlockStatus.mockResolvedValue({ status: 'none' });
+});
 afterEach(() => vi.unstubAllEnvs());
 
-describe('FullReadingPage (free, static text)', () => {
+describe('FullReadingPage (static text: free preview, rest unlocked)', () => {
   it('works signed out, with no network, from the chart page link', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     render(renderApp(signedOut(), { pathname: '/chart', state: { input, name: '' } }, <Where />));
@@ -58,9 +75,11 @@ describe('FullReadingPage (free, static text)', () => {
     fetchSpy.mockRestore();
   });
 
-  it('shows themed sections built from the chart’s placements', async () => {
-    render(renderApp(signedOut(), { pathname: '/reading', state: { input, name: 'Mama' } }));
+  it('unlocked: shows every themed section and a Save as PDF button', async () => {
+    payments.getUnlockStatus.mockResolvedValue(APPROVED);
+    render(renderApp(signedIn(), { pathname: '/reading', state: saved }));
     expect(await screen.findByRole('heading', { name: 'Mama’s full reading' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Save as PDF/ })).toBeInTheDocument();
     const personality = screen.getByRole('region', { name: 'Personality' });
     expect(within(personality).getByRole('heading', { name: 'Sun in Gemini' })).toBeInTheDocument();
     expect(
@@ -109,9 +128,10 @@ describe('FullReadingPage (free, static text)', () => {
   });
 
   it('hides the AI upsell unless AI readings are switched on', async () => {
+    payments.getUnlockStatus.mockResolvedValue(APPROVED);
     const state = { input, name: '', savedChartId: 'chart-1' };
     const { unmount } = render(renderApp(signedIn(), { pathname: '/reading', state }));
-    await screen.findByRole('heading', { name: 'Your full reading' });
+    await screen.findByRole('button', { name: /Save as PDF/ });
     expect(screen.queryByRole('link', { name: 'Get the AI reading' })).not.toBeInTheDocument();
     unmount();
 
@@ -129,5 +149,59 @@ describe('FullReadingPage (free, static text)', () => {
     fireEvent.click(await screen.findByRole('link', { name: 'Full reading for Mama' }));
     expect(await screen.findByRole('heading', { name: 'Mama’s full reading' })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/reading'));
+  });
+
+  it('signed out: free preview (first section) and a sign-in prompt, no PDF', async () => {
+    render(renderApp(signedOut(), { pathname: '/reading', state: { input, name: '' } }, <Where />));
+    expect(await screen.findByRole('region', { name: 'Personality' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Mind & Communication' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Save as PDF/ })).toBeNull();
+    const panel = screen.getByRole('region', { name: 'Unlock the full reading' });
+    expect(panel).toHaveTextContent('₱99');
+    fireEvent.click(within(panel).getByRole('button', { name: 'Sign in to unlock' }));
+    expect(screen.getByTestId('where')).toHaveTextContent('/login');
+    expect(window.localStorage.getItem('astroverse-pending-chart')).toContain('1990-05-31');
+  });
+
+  it('signed in but not saved: asks to save the chart first', async () => {
+    render(renderApp(signedIn(), { pathname: '/reading', state: { input, name: '' } }));
+    const panel = await screen.findByRole('region', { name: 'Unlock the full reading' });
+    expect(within(panel).getByRole('link', { name: 'Save this chart' })).toHaveAttribute(
+      'href',
+      '/chart',
+    );
+  });
+
+  it('saved but unpaid: preview plus the ₱99 QR panel', async () => {
+    render(renderApp(signedIn(), { pathname: '/reading', state: saved }));
+    expect(
+      await screen.findByRole('heading', { name: /Unlock this chart · ₱99/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Personality' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Life Lessons' })).toBeNull();
+    expect(payments.getUnlockStatus).toHaveBeenCalledWith(expect.anything(), 'chart-1');
+  });
+
+  it('pending payment: preview plus the waiting message', async () => {
+    payments.getUnlockStatus.mockResolvedValue({ ...APPROVED, status: 'pending' });
+    render(renderApp(signedIn(), { pathname: '/reading', state: saved }));
+    expect(await screen.findByText('Thank you! We’re checking your payment.')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Life Lessons' })).toBeNull();
+  });
+
+  it('admins see everything without paying', async () => {
+    admin.isAdmin.mockResolvedValue(true);
+    render(renderApp(signedIn(), { pathname: '/reading', state: saved }));
+    expect(await screen.findByRole('region', { name: 'Life Lessons' })).toBeInTheDocument();
+    expect(payments.getUnlockStatus).not.toHaveBeenCalled();
+  });
+
+  it('Save as PDF opens the print dialog', async () => {
+    payments.getUnlockStatus.mockResolvedValue(APPROVED);
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    render(renderApp(signedIn(), { pathname: '/reading', state: saved }));
+    fireEvent.click(await screen.findByRole('button', { name: /Save as PDF/ }));
+    expect(print).toHaveBeenCalled();
+    print.mockRestore();
   });
 });

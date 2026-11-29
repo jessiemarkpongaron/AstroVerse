@@ -1,6 +1,6 @@
 {
   "review": "approved",
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
   "intro": "Your birth details are personal, and we treat them that way. This page explains, in plain words, what AstroVerse keeps, where it goes, and how you can delete it.",
   "sections": [
     {
@@ -19,7 +19,7 @@
         "If you sign in with Google: the name, email address and profile picture that Google shares with us.",
         "The charts you save: a label you choose, birth date, birth time (if known), birthplace and its map location, and whether it's your own chart.",
         "Readings created for your saved charts.",
-        "If you buy an AI reading: the payment reference number, amount and date, and whether it was approved."
+        "If you unlock a chart: the payment reference number, amount and date, and whether it was approved."
       ]
     },
     {

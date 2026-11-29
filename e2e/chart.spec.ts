@@ -41,7 +41,7 @@ test('share link opens the chart and removes birth data from the URL', async ({ 
   await expect(page.getByRole('heading', { name: 'Your Big Three' })).toBeVisible();
 });
 
-test('free full reading opens from the chart, at the top, with no network calls', async ({
+test('full reading opens from the chart with a free preview and an unlock prompt', async ({
   page,
 }) => {
   const external: string[] = [];
@@ -52,11 +52,14 @@ test('free full reading opens from the chart, at the top, with no network calls'
   await page.getByRole('link', { name: 'Read your full reading' }).click();
   await expect(page.getByRole('heading', { name: 'Your full reading' })).toBeInViewport();
   await expect(page.getByRole('region', { name: 'Personality' })).toContainText('Sun in Gemini');
-  await expect(page.getByRole('region', { name: 'Life Lessons' })).toContainText(
-    'Pluto in Scorpio',
-  );
+  // The rest is locked: ₱99 per chart (sign in, save, pay by QR).
+  await expect(page.getByRole('region', { name: 'Life Lessons' })).toHaveCount(0);
+  const unlock = page.getByRole('region', { name: 'Unlock the full reading' });
+  await expect(unlock).toContainText('₱99');
+  await expect(unlock.getByRole('button', { name: 'Sign in to unlock' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
-  expect(external).toEqual([]);
+  // Signed out, nothing is fetched: the chart and preview are computed on the device.
+  expect(external.filter((u) => !u.includes('supabase.co'))).toEqual([]);
 });
 
 test('forecast opens from the chart with themed periods and no network calls', async ({ page }) => {

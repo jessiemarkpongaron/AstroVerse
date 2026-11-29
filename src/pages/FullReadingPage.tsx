@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router';
+import { UnlockPanel } from '../components/Payment/UnlockPanel.tsx';
+import { PrintHeader, SavePdfButton } from '../components/Pdf/SavePdfButton.tsx';
 import { useBirthInput } from '../hooks/useBirthInput.ts';
+import { useChartUnlock } from '../hooks/useChartUnlock.ts';
 import { buildChart } from '../lib/astro/chart.ts';
 import { BirthInputError } from '../lib/astro/time.ts';
 import type { ChartLocationState } from '../lib/chartState.ts';
@@ -11,11 +14,13 @@ const chip =
   'rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-700 dark:bg-dusk dark:text-slate-200';
 
 /**
- * Free full reading (PRD F4, static layer): themed sections built from approved static text.
- * Runs entirely in the browser; nothing is sent anywhere.
+ * Full reading (PRD F4, static layer): themed sections built from approved static text, computed
+ * in the browser. The first section is a free preview; the rest needs the chart unlocked
+ * (₱99 approved payment, or an admin). See useChartUnlock / UnlockPanel.
  */
 export function FullReadingPage() {
   const { input, name, savedChartId } = useBirthInput();
+  const { access, unlock, client, refresh } = useChartUnlock(savedChartId);
   const inputKey = input ? JSON.stringify(input) : '';
   const result = useMemo(() => {
     if (!input) return null;
@@ -44,9 +49,12 @@ export function FullReadingPage() {
   const { chart, sections } = result;
   const back: ChartLocationState = { input: chart.input, name, savedChartId };
   const timeKnown = chart.houses !== null;
+  const unlocked = access === 'unlocked';
+  const shown = unlocked ? sections : sections.slice(0, 1);
 
   return (
     <div className="space-y-8">
+      <PrintHeader />
       <header>
         <h1 className="text-2xl font-bold tracking-tight">
           {name ? `${name}’s full reading` : 'Your full reading'}
@@ -64,7 +72,9 @@ export function FullReadingPage() {
         )}
       </header>
 
-      {sections.map((s) => (
+      {unlocked && <SavePdfButton />}
+
+      {shown.map((s) => (
         <section key={s.id} aria-labelledby={`static-${s.id}`} className="space-y-4">
           <h2 id={`static-${s.id}`} className="text-lg font-semibold">
             {s.title}
@@ -95,11 +105,24 @@ export function FullReadingPage() {
         </section>
       ))}
 
-      {aiReadingsEnabled() && savedChartId && (
-        <section className="space-y-2 rounded-2xl border border-gold/40 bg-gold/10 p-4">
+      {!unlocked && (
+        <UnlockPanel
+          access={access}
+          unlock={unlock}
+          client={client}
+          input={chart.input}
+          name={name}
+          savedChartId={savedChartId}
+          refresh={refresh}
+        />
+      )}
+
+      {unlocked && aiReadingsEnabled() && savedChartId && (
+        <section className="space-y-2 rounded-2xl border border-gold/40 bg-gold/10 p-4 print:hidden">
           <h2 className="font-semibold">Want it written just for you?</h2>
           <p className="text-sm">
-            An AI-written reading weaves your whole chart into one personal story.
+            Your unlock includes an AI-written reading that weaves your whole chart into one
+            personal story.
           </p>
           <Link
             to={`/charts/${savedChartId}/reading`}
@@ -110,8 +133,8 @@ export function FullReadingPage() {
         </section>
       )}
 
-      <p className="text-sm text-slate-600 dark:text-slate-400">
-        Enjoyed your reading? AstroVerse is free.{' '}
+      <p className="text-sm text-slate-600 print:hidden dark:text-slate-400">
+        Enjoyed AstroVerse?{' '}
         <Link to="/support" className="text-gold-dark underline dark:text-gold">
           Support it with a tip
         </Link>
@@ -121,7 +144,7 @@ export function FullReadingPage() {
         For entertainment and self-reflection. Not professional advice.
       </p>
 
-      <nav aria-label="Reading links" className="flex flex-wrap gap-4 text-sm">
+      <nav aria-label="Reading links" className="flex flex-wrap gap-4 text-sm print:hidden">
         <Link to="/chart" state={back} className="text-gold-dark underline dark:text-gold">
           Back to the chart
         </Link>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { PayForReading } from '../components/Payment/PayForReading.tsx';
+import { PrintHeader, SavePdfButton } from '../components/Pdf/SavePdfButton.tsx';
 import { ReadingSkeleton, ReadingView } from '../components/ReadingView/ReadingView.tsx';
 import { useAuth } from '../hooks/useAuth.ts';
 import { buildChart } from '../lib/astro/chart.ts';
@@ -149,16 +150,17 @@ export function ReadingPage() {
   }
 
   const title = !row
-    ? 'Your reading'
+    ? 'Your AI reading'
     : row.is_self
-      ? 'Your full reading'
-      : `${row.label}’s full reading`;
+      ? 'Your AI reading'
+      : `${row.label}’s AI reading`;
   const chartState: ChartLocationState | null = row
     ? { input: rowToBirthInput(row), name: row.is_self ? '' : row.label, savedChartId: row.id }
     : null;
 
   return (
     <div className="space-y-6">
+      <PrintHeader />
       <header>
         <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
         {row && (
@@ -240,9 +242,14 @@ export function ReadingPage() {
         </section>
       )}
 
-      {view.step === 'ready' && <ReadingView reading={view.result.reading} />}
+      {view.step === 'ready' && (
+        <>
+          <SavePdfButton />
+          <ReadingView reading={view.result.reading} />
+        </>
+      )}
 
-      <nav aria-label="Reading links" className="flex flex-wrap gap-4 text-sm">
+      <nav aria-label="Reading links" className="flex flex-wrap gap-4 text-sm print:hidden">
         {chartState && (
           <Link to="/chart" state={chartState} className="text-gold-dark underline dark:text-gold">
             View the chart

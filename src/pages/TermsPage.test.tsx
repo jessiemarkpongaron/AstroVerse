@@ -19,14 +19,14 @@ describe('TermsPage', () => {
     for (const s of TERMS.sections) {
       expect(screen.getByRole('heading', { level: 2, name: s.heading })).toBeInTheDocument();
     }
-    expect(screen.getByText('Last updated November 29, 2026')).toBeInTheDocument();
+    expect(screen.getByText('Last updated November 30, 2026')).toBeInTheDocument();
   });
 
   it('fills the price and daily limit from the code that enforces them', () => {
     const { container } = render(page(true));
     const text = container.textContent ?? '';
     expect(text).not.toMatch(/[{}]/);
-    expect(text).toContain(`costs ₱${AI_READING_PRICE_PESOS} per saved chart`);
+    expect(text).toContain(`Unlocking a saved chart costs ₱${AI_READING_PRICE_PESOS}`);
     expect(text).toContain(`up to ${DAILY_GENERATION_LIMIT} new AI readings a day`);
   });
 

@@ -1,7 +1,14 @@
 @import 'tailwindcss';
 
 /* Class-based dark mode: <html class="dark"> */
-@custom-variant dark (&:where(.dark, .dark *));
+/* Never in print: PDFs and paper always use the light colors. */
+@custom-variant dark {
+  @media not print {
+    &:where(.dark, .dark *) {
+      @slot;
+    }
+  }
+}
 
 @theme {
   --color-ink: #1b1530;
@@ -23,5 +30,22 @@ body {
 @layer components {
   .field {
     @apply block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-ink focus:border-gold-dark focus:outline-2 focus:outline-gold/50 aria-invalid:border-red-600 dark:border-dusk dark:bg-ink dark:text-slate-100 dark:[color-scheme:dark];
+  }
+}
+
+@media print {
+  @page {
+    margin: 16mm 14mm;
+  }
+  html {
+    color-scheme: light;
+  }
+  /* Keep each reading item together where possible. */
+  article {
+    break-inside: avoid;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
   }
 }

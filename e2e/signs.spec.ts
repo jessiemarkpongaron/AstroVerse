@@ -106,7 +106,7 @@ test('privacy page is pre-rendered and linked from the footer and login page', a
 test('terms page is pre-rendered and linked from the footer', async ({ page, request }) => {
   const html = await (await request.get('/terms')).text();
   expect(html).toContain('<title>Terms of Use | AstroVerse</title>');
-  expect(html).toContain('costs ₱99 per saved chart');
+  expect(html).toContain('Unlocking a saved chart costs ₱99');
   await page.goto('/signs');
   await page.getByRole('contentinfo').getByRole('link', { name: 'Terms' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Terms of Use' })).toBeVisible();

@@ -192,6 +192,11 @@ purchases  (id uuid pk, user_id uuid, chart_id uuid, product text,
   the **morning email**: `supabase/functions/daily-report` (token-checked, sends via Resend),
   scheduled by pg_cron at 00:00 UTC (`20261130010000_daily_report_schedule.sql`, URL + token
   in Vault).
+- **Chart unlock (₱99, 2026-11-30):** one approved payment unlocks a saved chart's full reading
+  (static text; first section is a free preview) and its AI reading, plus "Save as PDF"
+  (`window.print()` + print styles; dark mode never applies in print). Client: `useChartUnlock`,
+  `UnlockPanel`, `PayForReading`. The full reading's text ships in the app bundle, so this lock
+  is a UI lock (not server-enforced); the AI reading is enforced server-side.
 - **Paid AI readings (manual QR):** `20261129120000_payments.sql`. `payments (user_id, chart_id,
   amount_pesos, reference, status pending|approved|rejected)`; users read their own rows only and
   write through `request_reading_unlock(chart, reference)` (own chart, server price, reference

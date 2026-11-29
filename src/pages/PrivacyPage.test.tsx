@@ -17,7 +17,7 @@ describe('PrivacyPage', () => {
     for (const s of PRIVACY.sections) {
       expect(screen.getByRole('heading', { level: 2, name: s.heading })).toBeInTheDocument();
     }
-    expect(screen.getByText('Last updated November 29, 2026')).toBeInTheDocument();
+    expect(screen.getByText('Last updated November 30, 2026')).toBeInTheDocument();
     expect(screen.getByText(/tap “Delete my account”/)).toBeInTheDocument();
   });
 
