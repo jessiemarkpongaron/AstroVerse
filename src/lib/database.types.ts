@@ -3,6 +3,22 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      admins: {
+        Row: {
+          created_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       charts: {
         Row: {
           birth_date: string;
@@ -148,11 +164,30 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_delete_user: { Args: { p_user: string }; Returns: undefined };
+      admin_list_users: {
+        Args: { p_limit?: number; p_offset?: number; p_search?: string };
+        Returns: {
+          banned: boolean;
+          charts: number;
+          created_at: string;
+          email: string;
+          id: string;
+          is_admin: boolean;
+          last_sign_in_at: string;
+          provider: string;
+          total: number;
+        }[];
+      };
+      admin_set_banned: { Args: { p_banned: boolean; p_user: string }; Returns: undefined };
+      admin_stats: { Args: Record<PropertyKey, never>; Returns: Json };
       consume_reading_generation: {
         Args: { p_limit: number; p_user_id: string };
         Returns: boolean;
       };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      require_admin: { Args: Record<PropertyKey, never>; Returns: undefined };
     };
     Enums: {
       [_ in never]: never;

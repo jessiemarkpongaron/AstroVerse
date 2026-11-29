@@ -10,6 +10,7 @@ import {
   rowToBirthInput,
   type ChartRow,
 } from '../lib/charts.ts';
+import { isAdmin } from '../lib/admin.ts';
 
 export function MyChartsPage() {
   const auth = useAuth();
@@ -19,6 +20,7 @@ export function MyChartsPage() {
   const [confirming, setConfirming] = useState<string | null>(null);
   const [accountStep, setAccountStep] = useState<'idle' | 'confirm' | 'deleting'>('idle');
   const client = auth.status === 'signed-in' ? auth.client : null;
+  const [admin, setAdmin] = useState(false);
 
   const load = useCallback(async () => {
     if (!client) return;
@@ -28,6 +30,10 @@ export function MyChartsPage() {
     } catch (e) {
       setError(e instanceof ChartsError ? e.message : 'Something went wrong.');
     }
+  }, [client]);
+
+  useEffect(() => {
+    if (client) void isAdmin(client).then(setAdmin);
   }, [client]);
 
   useEffect(() => {
@@ -204,6 +210,16 @@ export function MyChartsPage() {
         <h2 id="account-heading" className="font-semibold">
           Your account
         </h2>
+        {admin && (
+          <p>
+            <Link
+              to="/admin"
+              className="text-sm font-medium text-gold-dark underline dark:text-gold"
+            >
+              Admin dashboard
+            </Link>
+          </p>
+        )}
         {accountStep === 'idle' ? (
           <button
             type="button"
@@ -219,8 +235,8 @@ export function MyChartsPage() {
             className="space-y-2 rounded-lg bg-red-50 p-3 text-sm dark:bg-red-950/40"
           >
             <p>
-              This deletes your account, your sign-in and every saved chart and reading, right
-              away. It can’t be undone.
+              This deletes your account, your sign-in and every saved chart and reading, right away.
+              It can’t be undone.
             </p>
             <div className="flex flex-wrap gap-2">
               <button

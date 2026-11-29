@@ -85,6 +85,17 @@ Hosted project setup (once):
 5. Cloudflare build env: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publishable key), then
    redeploy. The CSP in `public/_headers` already allows the project's `*.supabase.co` origin.
 
+### Admin page (/admin)
+
+Make yourself admin once (Supabase → SQL Editor), after signing in to the site at least once:
+
+```sql
+insert into public.admins (user_id) select id from auth.users where email = 'YOUR-EMAIL';
+```
+
+Then My charts shows an "Admin dashboard" link. Remove an admin with
+`delete from public.admins where user_id = '…';`. Only the SQL Editor can change this list.
+
 ### AI readings (generate-reading Edge Function)
 
 Off by default: the free full reading (static text, `/reading`) works without any of this.

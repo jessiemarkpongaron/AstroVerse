@@ -69,7 +69,7 @@ astroverse/
 │  ├─ pages/                   Landing (/ → /login when signed out), Home (birth form, /start),
 │  │                           Chart, FullReading (/reading), Forecast, Career,
 │  │                           Compatibility, Sign + SignsIndex (/signs, /moon, /rising), Horoscope
-│  │                           (/horoscope), MyCharts (+ Delete my account), Support, Privacy
+│  │                           (/horoscope), MyCharts (+ Delete my account), Admin, Support, Privacy
 │  │                           (hidden until src/content/privacy.json is approved),
 │  │                           Login, Reading (AI, behind VITE_AI_READINGS); later Pricing
 │  ├─ hooks/
@@ -177,6 +177,14 @@ purchases  (id uuid pk, user_id uuid, chart_id uuid, product text,
   `id = auth.uid()`; profiles → charts → readings and reading_generations go by cascade. The
   client then signs out locally (`deleteAccount` in `src/lib/charts.ts`). Tested in
   `supabase/tests/database/delete_account.test.sql` and the integration test.
+- **Admin (`/admin`):** `20261129000000_admin.sql`. `public.admins (user_id)` has RLS and no
+  API grants, so only the database owner (SQL Editor) can add admins. `is_admin()` (own status),
+  `admin_stats()`, `admin_list_users(search, limit, offset)`, `admin_set_banned(user, bool)`
+  (sets `auth.users.banned_until` to +100 years and deletes their sessions) and
+  `admin_delete_user(user)` are security definer and call `require_admin()` first. Account
+  metadata and chart counts only, never birth data; admins can't be banned or deleted. Client:
+  `src/lib/admin.ts`, page `src/pages/AdminPage.tsx` (link on My charts for admins; robots
+  Disallow). Tests: `supabase/tests/database/admin.test.sql`, integration test, `AdminPage.test.tsx`.
 - `purchases` rows are inserted/updated only by the webhook function (service role).
 
 ## 5. Edge Function: generate-reading

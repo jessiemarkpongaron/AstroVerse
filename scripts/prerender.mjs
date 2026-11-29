@@ -56,7 +56,7 @@ writeFileSync(
 );
 writeFileSync(
   new URL('robots.txt', dist),
-  `User-agent: *\nDisallow: /chart\nDisallow: /charts\nDisallow: /auth/\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
+  `User-agent: *\nDisallow: /chart\nDisallow: /charts\nDisallow: /auth/\nDisallow: /admin\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
 );
 rmSync(new URL('../.ssr/', import.meta.url), { recursive: true, force: true });
 console.log(`Pre-rendered ${all.length} pages + sitemap.xml (${urls.length} URLs) + robots.txt`);

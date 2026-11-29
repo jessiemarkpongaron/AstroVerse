@@ -5,6 +5,7 @@
 import { createClient } from '@supabase/supabase-js';
 import type { BirthInput } from './astro/types.ts';
 import { ChartsError, deleteAccount, deleteChart, listCharts, saveChart } from './charts.ts';
+import { adminDeleteUser, adminListUsers, adminSetBanned, adminStats, isAdmin } from './admin.ts';
 import type { Database } from './database.types.ts';
 import type { AppSupabaseClient } from './supabase.ts';
 
@@ -36,9 +37,13 @@ describe.skipIf(!URL || !ANON || !SERVICE)('charts against local Supabase', () =
   const run = Date.now();
   const users: string[] = [];
 
+  const creds = (name: string) => ({
+    email: `${name}-${run}@test.local`,
+    password: `pw-${run}-${name}`,
+  });
+
   async function signedInClient(name: string): Promise<AppSupabaseClient> {
-    const email = `${name}-${run}@test.local`;
-    const password = `pw-${run}-${name}`;
+    const { email, password } = creds(name);
     const { data, error } = await admin().auth.admin.createUser({
       email,
       password,
@@ -140,5 +145,41 @@ describe.skipIf(!URL || !ANON || !SERVICE)('charts against local Supabase', () =
     const { data: charts } = await admin().from('charts').select('id').eq('user_id', erinId);
     expect(charts).toEqual([]);
     expect(await listCharts(frank)).toHaveLength(1);
+  });
+
+  it('admin: only listed admins get data; ban blocks sign-in; delete removes the user', async () => {
+    const boss = await signedInClient('boss');
+    const gail = await signedInClient('gail');
+    const bossId = (await boss.auth.getUser()).data.user?.id as string;
+    const gailId = (await gail.auth.getUser()).data.user?.id as string;
+    await saveChart(gail, input, { label: 'Me', isSelf: true, consentConfirmed: false });
+
+    // Not an admin yet: no access.
+    expect(await isAdmin(boss)).toBe(false);
+    await expect(adminStats(boss)).rejects.toThrow('admins only');
+    // Only the database owner can add admins (service role here; SQL Editor in production).
+    const { error: addErr } = await admin().from('admins').insert({ user_id: bossId });
+    expect(addErr).toBeNull();
+    expect(await isAdmin(boss)).toBe(true);
+    expect(await isAdmin(gail)).toBe(false);
+
+    const stats = await adminStats(boss);
+    expect(stats.users).toBeGreaterThanOrEqual(2);
+    const { users, total } = await adminListUsers(boss, `gail-${run}`, 0);
+    expect(total).toBe(1);
+    expect(users[0]).toMatchObject({ id: gailId, provider: 'email', charts: 1, banned: false });
+    expect(Object.keys(users[0] as object)).not.toContain('birth_date');
+
+    await adminSetBanned(boss, gailId, true);
+    const fresh = createClient<Database>(URL as string, ANON as string, opts);
+    const { error: banned } = await fresh.auth.signInWithPassword(creds('gail'));
+    expect(banned?.message).toMatch(/banned/i);
+    await adminSetBanned(boss, gailId, false);
+    const { error: back } = await fresh.auth.signInWithPassword(creds('gail'));
+    expect(back).toBeNull();
+
+    await expect(adminDeleteUser(boss, bossId)).rejects.toThrow('can’t be banned or deleted');
+    await adminDeleteUser(boss, gailId);
+    expect((await admin().auth.admin.getUserById(gailId)).data.user).toBeNull();
   });
 });

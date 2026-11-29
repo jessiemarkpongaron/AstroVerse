@@ -13,6 +13,7 @@ import { SignPage } from './pages/SignPage.tsx';
 import { SignsIndexPage } from './pages/SignsIndexPage.tsx';
 import { HoroscopeIndexPage } from './pages/HoroscopeIndexPage.tsx';
 import { HoroscopePage } from './pages/HoroscopePage.tsx';
+import { AdminPage } from './pages/AdminPage.tsx';
 import { PrivacyPage } from './pages/PrivacyPage.tsx';
 import { SupportPage } from './pages/SupportPage.tsx';
 
@@ -97,6 +98,7 @@ export function App() {
         <Route path="login" element={<LoginPage />} />
         <Route path="auth/callback" element={<AuthCallbackPage />} />
         <Route path="charts" element={<MyChartsPage />} />
+        <Route path="admin" element={<AdminPage />} />
         {aiReadingsEnabled() && (
           <Route
             path="charts/:chartId/reading"
