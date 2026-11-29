@@ -188,7 +188,10 @@ purchases  (id uuid pk, user_id uuid, chart_id uuid, product text,
   **Daily report** (`20261130000000_admin_daily_report.sql`): `admin_daily_report(days ≤ 90)` →
   one row per Philippine day (sign-ups, charts, AI readings, payments sent/approved, revenue by
   approval day); counts of rows still present. UI `src/components/Admin/DailyReport.tsx` (7/30
-  days, totals, CSV download).
+  days, totals, CSV download). The same numbers (`report_daily_rows`, `report_summary`, service role only) feed
+  the **morning email**: `supabase/functions/daily-report` (token-checked, sends via Resend),
+  scheduled by pg_cron at 00:00 UTC (`20261130010000_daily_report_schedule.sql`, URL + token
+  in Vault).
 - **Paid AI readings (manual QR):** `20261129120000_payments.sql`. `payments (user_id, chart_id,
   amount_pesos, reference, status pending|approved|rejected)`; users read their own rows only and
   write through `request_reading_unlock(chart, reference)` (own chart, server price, reference

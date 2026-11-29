@@ -96,6 +96,18 @@ insert into public.admins (user_id) select id from auth.users where email = 'YOU
 Then My charts shows an "Admin dashboard" link. Remove an admin with
 `delete from public.admins where user_id = '…';`. Only the SQL Editor can change this list.
 
+### Morning report email (daily-report Edge Function)
+
+Every day at 8:00 AM Philippine time, pg_cron calls `daily-report`, which emails yesterday's
+numbers (and payments waiting for approval) to the owner through Resend.
+
+- Edge Function secrets: `RESEND_API_KEY`, `REPORT_EMAIL`, `DAILY_REPORT_TOKEN` (random).
+- Vault (SQL Editor, once): `select vault.create_secret('https://<ref>.supabase.co/functions/v1/daily-report', 'daily_report_url');`
+  and `select vault.create_secret('<same token>', 'daily_report_token');`. Without both, the
+  job does nothing.
+- Deploy: `npx supabase functions deploy daily-report`. Send one now: POST to the function URL
+  with `Authorization: Bearer <token>`.
+
 ### AI readings (generate-reading Edge Function)
 
 Off by default: the free full reading (static text, `/reading`) works without any of this.

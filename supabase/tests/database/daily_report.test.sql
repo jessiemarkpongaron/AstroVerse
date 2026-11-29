@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(8);
+select plan(11);
 
 insert into auth.users (id, email, raw_user_meta_data, aud, role, created_at) values
   ('000000d1-0000-0000-0000-000000000001', 'boss@test.local', '{}', 'authenticated', 'authenticated', now() - interval '10 days'),
@@ -51,6 +51,16 @@ select is(
   (select sum(revenue_pesos)::int from public.admin_daily_report(7)
    where day = (now() at time zone 'Asia/Manila')::date), 0, 'nothing today');
 reset role;
+
+-- The morning email's numbers are service-role only.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"000000d1-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select throws_ok($$ select public.report_summary() $$, '42501', null,
+  'report_summary is not callable from the browser, even by admins');
+reset role;
+select is((select json_array_length(public.report_summary() -> 'days')), 8, 'report_summary has 8 days');
+select is((select schedule from cron.job where jobname = 'astroverse-daily-report'), '0 0 * * *',
+  'the report runs daily at 00:00 UTC (08:00 Philippine time)');
 
 select * from finish();
 rollback;
