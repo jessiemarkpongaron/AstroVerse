@@ -105,6 +105,7 @@ numbers (and payments waiting for approval) to the owner through Resend.
 - Vault (SQL Editor, once): `select vault.create_secret('https://<ref>.supabase.co/functions/v1/daily-report', 'daily_report_url');`
   and `select vault.create_secret('<same token>', 'daily_report_token');`. Without both, the
   job does nothing.
+- One-time setup (token + Vault + test email): `bash scripts/setup-daily-report.sh`.
 - Deploy: `npx supabase functions deploy daily-report`. Send one now: POST to the function URL
   with `Authorization: Bearer <token>`.
 
