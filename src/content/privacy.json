@@ -18,7 +18,8 @@
         "Your email address, so we can send you sign-in links.",
         "If you sign in with Google: the name, email address and profile picture that Google shares with us.",
         "The charts you save: a label you choose, birth date, birth time (if known), birthplace and its map location, and whether it's your own chart.",
-        "Readings created for your saved charts."
+        "Readings created for your saved charts.",
+        "If you buy an AI reading: the payment reference number, amount and date, and whether it was approved."
       ]
     },
     {
