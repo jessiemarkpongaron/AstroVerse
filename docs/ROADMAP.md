@@ -120,4 +120,4 @@ one chart: pay by the same QR, enter the reference number, the owner approves on
 - [x] Daily/weekly horoscope `/horoscope`, `/horoscope/<sign>` (`horoscope.ts`: Moon sign, phase
       and sign change per Manila day; Sun–Mars and New/Full Moons per week; solar houses).
       Computed on the device, so never stale; pre-rendered shells for search
-      (`horoscope.json`, approved). Sitemap: 52 URLs (incl. /privacy)
+      (`horoscope.json`, approved). Sitemap: 53 URLs (incl. /privacy, /terms)

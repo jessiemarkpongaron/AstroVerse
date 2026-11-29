@@ -15,7 +15,7 @@ test('sign pages are pre-rendered: real content and meta tags before any JavaScr
   expect(html).toContain('May 21 – June 20');
 
   const sitemap = await (await request.get('/sitemap.xml')).text();
-  expect(sitemap.match(/<url>/g)).toHaveLength(52);
+  expect(sitemap.match(/<url>/g)).toHaveLength(53);
   expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: ');
 });
 
@@ -100,5 +100,15 @@ test('privacy page is pre-rendered and linked from the footer and login page', a
   await page.getByRole('link', { name: 'How we handle your data' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible();
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+});
+
+test('terms page is pre-rendered and linked from the footer', async ({ page, request }) => {
+  const html = await (await request.get('/terms')).text();
+  expect(html).toContain('<title>Terms of Use | AstroVerse</title>');
+  expect(html).toContain('costs ₱99 per saved chart');
+  await page.goto('/signs');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Terms' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Terms of Use' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
