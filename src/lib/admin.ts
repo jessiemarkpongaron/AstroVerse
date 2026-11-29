@@ -13,6 +13,9 @@ export interface AdminStats {
   banned: number;
   charts: number;
   readings: number;
+  pending_payments: number;
+  paid_readings: number;
+  revenue_pesos: number;
   signups_by_day: { day: string; count: number }[];
 }
 

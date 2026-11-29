@@ -18,6 +18,17 @@ vi.mock('../lib/readings.ts', async (orig) => ({
   ...readings,
 }));
 
+const payments = vi.hoisted(() => ({ getUnlockStatus: vi.fn(), requestUnlock: vi.fn() }));
+vi.mock('../lib/payments.ts', async (orig) => ({
+  ...(await orig<typeof import('../lib/payments.ts')>()),
+  ...payments,
+}));
+const admin = vi.hoisted(() => ({ isAdmin: vi.fn() }));
+vi.mock('../lib/admin.ts', async (orig) => ({
+  ...(await orig<typeof import('../lib/admin.ts')>()),
+  ...admin,
+}));
+
 const row: ChartRow = {
   id: 'chart-1',
   user_id: 'user-1',
@@ -46,6 +57,14 @@ beforeEach(() => {
   vi.stubEnv('VITE_AI_READINGS', 'true');
   charts.getChart.mockResolvedValue(row);
   readings.findCachedReading.mockResolvedValue(null);
+  // Existing tests: the chart is paid for.
+  admin.isAdmin.mockResolvedValue(false);
+  payments.getUnlockStatus.mockResolvedValue({
+    status: 'approved',
+    reference: '1234567890123',
+    createdAt: '2026-11-28T02:00:00Z',
+  });
+  payments.requestUnlock.mockResolvedValue(undefined);
 });
 
 const open = (auth = signedIn()) => render(renderApp(auth, '/charts/chart-1/reading', <Where />));
@@ -149,5 +168,76 @@ describe('ReadingPage (AI)', () => {
     const nav = await screen.findByRole('navigation', { name: 'Reading links' });
     fireEvent.click(within(nav).getByRole('link', { name: 'View the chart' }));
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/chart'));
+  });
+
+  it('unpaid: shows the ₱99 QR panel, sends the reference, then waits for approval', async () => {
+    payments.getUnlockStatus.mockResolvedValueOnce({ status: 'none' }).mockResolvedValue({
+      status: 'pending',
+      reference: '1234567890123',
+      createdAt: '2026-11-28T02:00:00Z',
+    });
+    open();
+    expect(
+      await screen.findByRole('heading', { name: /Unlock your AI reading · ₱99/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /InstaPay QR code/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Write my reading' })).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('Reference number'), { target: { value: '12' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send for approval' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('6–30 letters or numbers');
+    expect(payments.requestUnlock).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('Reference number'), {
+      target: { value: '1234 567 890123' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send for approval' }));
+    await waitFor(() =>
+      expect(payments.requestUnlock).toHaveBeenCalledWith(
+        expect.anything(),
+        'chart-1',
+        '1234567890123',
+      ),
+    );
+    expect(await screen.findByText('Thank you! We’re checking your payment.')).toBeInTheDocument();
+    expect(readings.requestNatalReading).not.toHaveBeenCalled();
+  });
+
+  it('rejected: asks to check the reference again', async () => {
+    payments.getUnlockStatus.mockResolvedValue({
+      status: 'rejected',
+      reference: '1111111111111',
+      createdAt: '2026-11-28T02:00:00Z',
+    });
+    open();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We couldn’t find a payment with reference 1111111111111',
+    );
+    expect(screen.getByRole('button', { name: 'Send for approval' })).toBeInTheDocument();
+  });
+
+  it('admins can write without paying', async () => {
+    admin.isAdmin.mockResolvedValue(true);
+    payments.getUnlockStatus.mockResolvedValue({ status: 'none' });
+    open();
+    expect(await screen.findByRole('button', { name: 'Write my reading' })).toBeInTheDocument();
+  });
+
+  it('a payment-required answer from the server returns to the payment panel', async () => {
+    payments.getUnlockStatus
+      .mockResolvedValueOnce({
+        status: 'approved',
+        reference: 'X12345',
+        createdAt: '2026-11-28T02:00:00Z',
+      })
+      .mockResolvedValue({ status: 'none' });
+    readings.requestNatalReading.mockRejectedValue(
+      new ReadingError('payment-required', 'This reading unlocks after your payment is approved.'),
+    );
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Write my reading' }));
+    expect(
+      await screen.findByRole('heading', { name: /Unlock your AI reading/ }),
+    ).toBeInTheDocument();
   });
 });

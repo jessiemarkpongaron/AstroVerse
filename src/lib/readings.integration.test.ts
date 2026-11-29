@@ -11,6 +11,7 @@ import { sampleReading } from '../../supabase/functions/_shared/readingFixtures.
 import { buildChart } from './astro/chart.ts';
 import type { BirthInput } from './astro/types.ts';
 import { saveChart } from './charts.ts';
+import { getUnlockStatus, requestUnlock } from './payments.ts';
 import type { Database } from './database.types.ts';
 import { buildNatalPayload } from './interpret/buildPayload.ts';
 import { ReadingError, findCachedReading, requestNatalReading } from './readings.ts';
@@ -100,6 +101,15 @@ describe.skipIf(!URL || !ANON || !SERVICE || !MOCK_PORT)(
       return { client, id: data.user.id };
     }
 
+    // The owner's approval, done here with the service role (the admin page in production).
+    async function approve(chartId: string) {
+      const { error } = await admin()
+        .from('payments')
+        .update({ status: 'approved', reviewed_at: new Date().toISOString() })
+        .eq('chart_id', chartId);
+      if (error) throw error;
+    }
+
     const code = (p: Promise<unknown>) =>
       p.then(
         () => 'ok',
@@ -115,6 +125,19 @@ describe.skipIf(!URL || !ANON || !SERVICE || !MOCK_PORT)(
       });
 
       expect(await findCachedReading(alice.client, chart.id, payload)).toBeNull();
+
+      // Unpaid: refused without calling Claude. Pending: still refused. Approved: allowed.
+      expect(await code(requestNatalReading(alice.client, chart.id, payload))).toBe(
+        'payment-required',
+      );
+      await requestUnlock(alice.client, chart.id, `REF${Date.now()}`);
+      expect((await getUnlockStatus(alice.client, chart.id)).status).toBe('pending');
+      expect(await code(requestNatalReading(alice.client, chart.id, payload))).toBe(
+        'payment-required',
+      );
+      expect(requests).toHaveLength(0);
+      await approve(chart.id);
+      expect((await getUnlockStatus(alice.client, chart.id)).status).toBe('approved');
 
       const first = await requestNatalReading(alice.client, chart.id, payload);
       expect(first.cached).toBe(false);
@@ -170,6 +193,8 @@ describe.skipIf(!URL || !ANON || !SERVICE || !MOCK_PORT)(
         isSelf: true,
         consentConfirmed: false,
       });
+      await requestUnlock(carol.client, chart.id, `REC${Date.now()}`);
+      await approve(chart.id);
       const { error } = await admin()
         .from('reading_generations')
         .insert(Array.from({ length: 20 }, () => ({ user_id: carol.id })));

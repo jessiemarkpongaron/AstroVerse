@@ -283,6 +283,7 @@ export type GenerateReadingErrorCode =
   | 'bad-request'
   | 'not-found'
   | 'rate-limited'
+  | 'payment-required'
   | 'unavailable'
   | 'generation-failed';
 

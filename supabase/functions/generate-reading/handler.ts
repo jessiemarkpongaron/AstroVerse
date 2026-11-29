@@ -5,7 +5,8 @@
  * 1. Verify the user; load the chart as that user (RLS → only their own charts).
  * 2. Validate the client's payload with zod; recompute input_hash.
  * 3. Cached reading for (chart, natal, hash) → return it.
- * 4. Else consume one of the user's daily generations, call Claude, validate, store, return.
+ * 4. Else require an approved payment for the chart (or an admin), consume one of the user's
+ *    daily generations, call Claude, validate, store, return.
  */
 import {
   DAILY_GENERATION_LIMIT,
@@ -38,6 +39,8 @@ export interface HandlerDeps {
   /** Load the chart as the user (RLS); null if it doesn't exist or isn't theirs. */
   loadChart(authorization: string, chartId: string): Promise<ChartRef | null>;
   findReading(chartId: string, inputHash: string): Promise<StoredReading | null>;
+  /** May this user have a NEW reading for this chart? (Approved payment, or an admin.) */
+  isUnlocked(userId: string, chartId: string): Promise<boolean>;
   /** Atomically record one generation; false when the user is at the daily limit. */
   consumeGeneration(userId: string, limit: number): Promise<boolean>;
   /** Null when ANTHROPIC_API_KEY is not configured. Throws GenerationError. */
@@ -58,6 +61,7 @@ const MESSAGES: Record<GenerateReadingErrorCode, string> = {
   'bad-request':
     'Something about this chart couldn’t be read. Please reload the page and try again.',
   'not-found': 'We couldn’t find this chart in your account.',
+  'payment-required': 'This reading unlocks after your payment is approved.',
   'rate-limited': `You’ve reached today’s limit of ${DAILY_GENERATION_LIMIT} new readings. Please try again tomorrow.`,
   unavailable: 'Readings are taking a short break. Please try again in a few minutes.',
   'generation-failed': 'We couldn’t write your reading this time. Please try again.',
@@ -68,6 +72,7 @@ const STATUS: Record<GenerateReadingErrorCode, number> = {
   'bad-request': 400,
   'not-found': 404,
   'rate-limited': 429,
+  'payment-required': 402,
   unavailable: 503,
   'generation-failed': 502,
 };
@@ -165,6 +170,7 @@ function createInnerHandler(deps: HandlerDeps): (req: Request) => Promise<Respon
 
     // 4. Generate.
     if (!deps.generate) return fail('unavailable');
+    if (!(await deps.isUnlocked(userId, chartId))) return fail('payment-required');
     if (!(await deps.consumeGeneration(userId, DAILY_GENERATION_LIMIT)))
       return fail('rate-limited');
 

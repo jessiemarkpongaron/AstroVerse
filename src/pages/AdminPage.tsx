@@ -13,6 +13,12 @@ import {
   type AdminStats,
   type AdminUser,
 } from '../lib/admin.ts';
+import {
+  PaymentError,
+  adminListPayments,
+  adminReviewPayment,
+  type AdminPayment,
+} from '../lib/payments.ts';
 
 const fmt = (iso: string | null) =>
   iso ? DateTime.fromISO(iso, { zone: 'Asia/Manila' }).toFormat('MMM d, yyyy') : 'Never';
@@ -36,6 +42,8 @@ export function AdminPage() {
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [users, setUsers] = useState<AdminUser[] | null>(null);
+  const [payments, setPayments] = useState<AdminPayment[]>([]);
+  const [rejecting, setRejecting] = useState<string | null>(null);
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
@@ -53,16 +61,20 @@ export function AdminPage() {
       const ok = await isAdmin(client);
       setAllowed(ok);
       if (!ok) return;
-      const [s, list] = await Promise.all([
+      const [s, list, pending] = await Promise.all([
         adminStats(client),
         adminListUsers(client, query, page),
+        adminListPayments(client, 'pending'),
       ]);
       setStats(s);
+      setPayments(pending);
       setUsers(list.users);
       setTotal(list.total);
       setError('');
     } catch (e) {
-      setError(e instanceof AdminError ? e.message : 'Something went wrong.');
+      setError(
+        e instanceof AdminError || e instanceof PaymentError ? e.message : 'Something went wrong.',
+      );
     }
   }, [client, query, page]);
 
@@ -116,6 +128,25 @@ export function AdminPage() {
     }
   }
 
+  async function review(p: AdminPayment, approve: boolean) {
+    if (!client) return;
+    setBusy(true);
+    try {
+      await adminReviewPayment(client, p.id, approve);
+      setNotice(
+        approve
+          ? `Approved ₱${p.amount_pesos} from ${p.email}. Their reading is unlocked.`
+          : `Rejected reference ${p.reference}. ${p.email} will be asked to check it.`,
+      );
+      setRejecting(null);
+      await load();
+    } catch (e) {
+      setError(e instanceof PaymentError ? e.message : 'Something went wrong.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const pages = Math.max(1, Math.ceil(total / ADMIN_PAGE_SIZE));
 
   return (
@@ -141,6 +172,95 @@ export function AdminPage() {
         </p>
       )}
 
+      <section aria-labelledby="admin-payments" className="space-y-3">
+        <h2 id="admin-payments" className="text-lg font-semibold">
+          Payments to check{' '}
+          <span className="font-normal text-slate-600 dark:text-slate-400">
+            ({payments.length})
+          </span>
+        </h2>
+        {payments.length === 0 ? (
+          <p className="text-sm text-slate-600 dark:text-slate-400">No payments waiting.</p>
+        ) : (
+          <>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              Find each reference number in your GCash transaction history and check the amount
+              before approving.
+            </p>
+            <ul className="space-y-3">
+              {payments.map((p) => (
+                <li
+                  key={p.id}
+                  className="space-y-2 rounded-xl border border-gold p-3"
+                  aria-label={`Payment ${p.reference}`}
+                >
+                  <p className="text-lg font-semibold tracking-wide break-all tabular-nums">
+                    {p.reference}
+                  </p>
+                  <p className="text-sm">
+                    ₱{p.amount_pesos} · {p.email}
+                  </p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                    Sent{' '}
+                    {DateTime.fromISO(p.created_at, { zone: 'Asia/Manila' }).toFormat(
+                      'MMM d, yyyy h:mm a',
+                    )}
+                  </p>
+                  {rejecting === p.id ? (
+                    <div
+                      role="alertdialog"
+                      aria-label={`Reject ${p.reference}?`}
+                      className="space-y-2 rounded-lg bg-red-50 p-3 text-sm dark:bg-red-950/40"
+                    >
+                      <p>Reject this payment? The user is asked to check the reference number.</p>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void review(p, false)}
+                          className="min-h-11 rounded-lg bg-red-700 px-4 font-semibold text-white disabled:opacity-60"
+                        >
+                          Reject
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => setRejecting(null)}
+                          className={`${btn} border-slate-300 dark:border-dusk`}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void review(p, true)}
+                        aria-label={`Approve ${p.reference}`}
+                        className="min-h-11 rounded-lg bg-emerald-700 px-4 font-semibold text-white disabled:opacity-60"
+                      >
+                        Approve
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => setRejecting(p.id)}
+                        aria-label={`Reject ${p.reference}`}
+                        className={`${btn} border-slate-300 dark:border-dusk`}
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+
       {stats && (
         <section aria-labelledby="admin-totals" className="space-y-3">
           <h2 id="admin-totals" className="text-lg font-semibold">
@@ -153,6 +273,8 @@ export function AdminPage() {
             <Stat label="Signed in this week" value={stats.active_7d} />
             <Stat label="Saved charts" value={stats.charts} />
             <Stat label="Banned" value={stats.banned} />
+            <Stat label="Paid readings" value={stats.paid_readings} />
+            <Stat label="Revenue (₱)" value={stats.revenue_pesos} />
           </dl>
           {stats.signups_by_day.length > 0 && (
             <details className="text-sm">

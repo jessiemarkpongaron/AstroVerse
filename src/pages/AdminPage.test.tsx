@@ -14,6 +14,11 @@ vi.mock('../lib/admin.ts', async (orig) => ({
   ...(await orig<typeof import('../lib/admin.ts')>()),
   ...admin,
 }));
+const pay = vi.hoisted(() => ({ adminListPayments: vi.fn(), adminReviewPayment: vi.fn() }));
+vi.mock('../lib/payments.ts', async (orig) => ({
+  ...(await orig<typeof import('../lib/payments.ts')>()),
+  ...pay,
+}));
 
 const stats: AdminStats = {
   users: 12,
@@ -23,6 +28,9 @@ const stats: AdminStats = {
   banned: 0,
   charts: 20,
   readings: 0,
+  pending_payments: 1,
+  paid_readings: 4,
+  revenue_pesos: 396,
   signups_by_day: [{ day: '2026-11-28', count: 2 }],
 };
 const gail: AdminUser = {
@@ -44,6 +52,8 @@ beforeEach(() => {
   admin.adminListUsers.mockResolvedValue({ users: [gail, me], total: 2 });
   admin.adminSetBanned.mockResolvedValue(undefined);
   admin.adminDeleteUser.mockResolvedValue(undefined);
+  pay.adminListPayments.mockResolvedValue([]);
+  pay.adminReviewPayment.mockResolvedValue(undefined);
 });
 
 describe('AdminPage', () => {
@@ -118,6 +128,48 @@ describe('AdminPage', () => {
     await waitFor(() =>
       expect(admin.adminSetBanned).toHaveBeenCalledWith(expect.anything(), 'u-gail', false),
     );
+  });
+});
+
+describe('Admin payments', () => {
+  const payment = {
+    id: 'p-1',
+    email: 'gail@example.com',
+    reference: '1234567890123',
+    amount_pesos: 99,
+    status: 'pending' as const,
+    created_at: '2026-11-28T02:00:00Z',
+  };
+
+  it('lists pending payments and approves one', async () => {
+    pay.adminListPayments.mockResolvedValue([payment]);
+    render(renderApp(signedIn(), '/admin'));
+    const item = await screen.findByRole('listitem', { name: 'Payment 1234567890123' });
+    expect(item).toHaveTextContent('₱99 · gail@example.com');
+    fireEvent.click(within(item).getByRole('button', { name: 'Approve 1234567890123' }));
+    await waitFor(() =>
+      expect(pay.adminReviewPayment).toHaveBeenCalledWith(expect.anything(), 'p-1', true),
+    );
+    expect(await screen.findByText(/Their reading is unlocked/)).toBeInTheDocument();
+  });
+
+  it('rejects only after confirming', async () => {
+    pay.adminListPayments.mockResolvedValue([payment]);
+    render(renderApp(signedIn(), '/admin'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Reject 1234567890123' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Reject 1234567890123?' });
+    expect(pay.adminReviewPayment).not.toHaveBeenCalled();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Reject' }));
+    await waitFor(() =>
+      expect(pay.adminReviewPayment).toHaveBeenCalledWith(expect.anything(), 'p-1', false),
+    );
+  });
+
+  it('shows revenue in the totals', async () => {
+    render(renderApp(signedIn(), '/admin'));
+    const totals = await screen.findByRole('region', { name: 'Totals' });
+    expect(within(totals).getByText('Revenue (₱)').nextSibling).toHaveTextContent('396');
+    expect(screen.getByText('No payments waiting.')).toBeInTheDocument();
   });
 });
 

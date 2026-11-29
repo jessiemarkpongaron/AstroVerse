@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
+import { PayForReading } from '../components/Payment/PayForReading.tsx';
 import { ReadingSkeleton, ReadingView } from '../components/ReadingView/ReadingView.tsx';
 import { useAuth } from '../hooks/useAuth.ts';
 import { buildChart } from '../lib/astro/chart.ts';
 import type { ChartLocationState } from '../lib/chartState.ts';
 import { ChartsError, getChart, rowToBirthInput, type ChartRow } from '../lib/charts.ts';
+import { isAdmin } from '../lib/admin.ts';
 import { buildNatalPayload } from '../lib/interpret/buildPayload.ts';
+import { getUnlockStatus, type UnlockStatus } from '../lib/payments.ts';
 import {
   ReadingError,
   findCachedReading,
@@ -28,6 +31,9 @@ export function ReadingPage() {
   const client = auth.status === 'signed-in' ? auth.client : null;
   const [row, setRow] = useState<ChartRow | null>(null);
   const [view, setView] = useState<View>({ step: 'loading' });
+  // Payment state for this chart; admins are always unlocked. null while checking.
+  const [unlock, setUnlock] = useState<UnlockStatus | 'admin' | null>(null);
+  const [unlockTick, setUnlockTick] = useState(0);
 
   // The reading always uses Placidus (Porphyry near the poles), the app's default.
   const payload = useMemo(() => {
@@ -89,12 +95,35 @@ export function ReadingPage() {
     };
   }, [client, row, payload]);
 
+  // 2. When there's no cached reading, check whether this chart is paid for.
+  useEffect(() => {
+    if (!client || !row || view.step !== 'offer') return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const next = (await isAdmin(client)) ? 'admin' : await getUnlockStatus(client, row.id);
+        if (!cancelled) setUnlock(next);
+      } catch {
+        if (!cancelled) setUnlock({ status: 'none' });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [client, row, view.step, unlockTick]);
+
   const write = useCallback(async () => {
     if (!client || !row || !payload) return;
     setView({ step: 'writing' });
     try {
       setView({ step: 'ready', result: await requestNatalReading(client, row.id, payload) });
     } catch (e) {
+      if (e instanceof ReadingError && e.code === 'payment-required') {
+        // Not (or no longer) unlocked: back to the payment panel with fresh status.
+        setView({ step: 'offer' });
+        setUnlockTick((t) => t + 1);
+        return;
+      }
       setView(
         e instanceof ReadingError
           ? { step: 'error', code: e.code, message: e.message }
@@ -156,13 +185,24 @@ export function ReadingPage() {
                 : 'Your birth time is approximate, so the reading points out what depends on it.'}
             </p>
           )}
-          <button
-            type="button"
-            onClick={write}
-            className="min-h-11 w-full rounded-lg bg-ink px-4 py-2 font-semibold text-white sm:w-auto dark:bg-gold dark:text-ink"
-          >
-            Write my reading
-          </button>
+          {unlock === 'admin' || unlock?.status === 'approved' ? (
+            <button
+              type="button"
+              onClick={write}
+              className="min-h-11 w-full rounded-lg bg-ink px-4 py-2 font-semibold text-white sm:w-auto dark:bg-gold dark:text-ink"
+            >
+              Write my reading
+            </button>
+          ) : unlock && client && row ? (
+            <PayForReading
+              client={client}
+              chartId={row.id}
+              unlock={unlock}
+              onChange={() => setUnlockTick((t) => t + 1)}
+            />
+          ) : (
+            <p className="text-sm">Checking…</p>
+          )}
           <p className="text-xs text-slate-600 dark:text-slate-400">
             Takes about a minute. Only your chart’s placements are sent to our AI writer — never
             your name, birth date or birthplace.

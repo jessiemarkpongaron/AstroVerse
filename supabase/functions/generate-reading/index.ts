@@ -77,6 +77,15 @@ const handler = createHandler({
     return data;
   },
 
+  async isUnlocked(userId, chartId) {
+    const { data, error } = await admin.rpc('ai_reading_unlocked', {
+      p_user: userId,
+      p_chart: chartId,
+    });
+    if (error) throw new Error(`isUnlocked: ${error.code} ${error.message}`);
+    return data === true;
+  },
+
   async consumeGeneration(userId, limit) {
     const { data, error } = await admin.rpc('consume_reading_generation', {
       p_user_id: userId,

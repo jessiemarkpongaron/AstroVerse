@@ -185,6 +185,13 @@ purchases  (id uuid pk, user_id uuid, chart_id uuid, product text,
   metadata and chart counts only, never birth data; admins can't be banned or deleted. Client:
   `src/lib/admin.ts`, page `src/pages/AdminPage.tsx` (link on My charts for admins; robots
   Disallow). Tests: `supabase/tests/database/admin.test.sql`, integration test, `AdminPage.test.tsx`.
+- **Paid AI readings (manual QR):** `20261129120000_payments.sql`. `payments (user_id, chart_id,
+  amount_pesos, reference, status pending|approved|rejected)`; users read their own rows only and
+  write through `request_reading_unlock(chart, reference)` (own chart, server price, reference
+  6–30 A–Z0–9, unique while not rejected, one open request per chart, ≤5 pending per user).
+  Owners review with `admin_list_payments` / `admin_review_payment`. `generate-reading` calls
+  `ai_reading_unlocked(user, chart)` (service role only) before any new generation → 402
+  `payment-required`; cached readings are served without the check.
 - `purchases` rows are inserted/updated only by the webhook function (service role).
 
 ## 5. Edge Function: generate-reading

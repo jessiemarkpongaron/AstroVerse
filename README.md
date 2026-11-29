@@ -110,6 +110,12 @@ The AI reading appears only when the Cloudflare build variable `VITE_AI_READINGS
 4. Local run: `npx supabase functions serve --env-file supabase/functions/.env` with your own
    key in that git-ignored file.
 
+**Paid (₱99 per chart, manual QR approval):** a new AI reading needs an approved payment for
+that chart (admins are exempt). The visitor pays with the InstaPay QR on the reading page and
+enters the reference number; the owner checks it in GCash and taps Approve on `/admin`. Price:
+`ai_reading_price()` in `supabase/migrations/20261129120000_payments.sql` and
+`AI_READING_PRICE_PESOS` in `src/lib/payments.ts` (change both). Cached readings stay free.
+
 The browser sends only a compact, fully enumerated chart summary (no names, dates, times or
 places); the function checks the user owns the chart, serves cached readings, allows 20 new
 readings per user per 24 hours, and validates Claude's output (schema + guardrails) before

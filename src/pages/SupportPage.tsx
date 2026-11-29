@@ -63,7 +63,8 @@ export function SupportPage() {
 
       <p className="text-xs text-slate-600 dark:text-slate-400">
         Tips are voluntary thank-yous: they don’t unlock anything, and AstroVerse never asks for
-        your account details. We can’t refund tips.
+        your account details. We can’t refund tips. Buying an AI reading? Pay from that chart’s
+        reading page so we can match your payment.
       </p>
 
       <Link to="/" className="text-sm text-gold-dark underline dark:text-gold">

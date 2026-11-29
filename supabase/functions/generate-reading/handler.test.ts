@@ -30,6 +30,7 @@ function deps(over: Partial<HandlerDeps> = {}): HandlerDeps {
       id === CHART_ID ? { id, time_accuracy: 'exact' } : null,
     ),
     findReading: vi.fn(async () => null),
+    isUnlocked: vi.fn(async () => true),
     consumeGeneration: vi.fn(async () => true),
     generate: vi.fn(async () => ({ reading: sampleReading(), model: 'claude-opus-5-5' })),
     insertReading: vi.fn(async () => ({ created_at: '2026-11-18T00:00:00Z' })),
@@ -135,6 +136,30 @@ describe('generate-reading handler', () => {
     const { res } = await call(d, post(body));
     expect(res.status).toBe(400);
     expect(d.generate).not.toHaveBeenCalled();
+  });
+
+  it('402 for a new reading without an approved payment; no generation is used', async () => {
+    const d = deps({ isUnlocked: vi.fn(async () => false) });
+    const { res, body } = await call(d, post({ chartId: CHART_ID, payload }));
+    expect(res.status).toBe(402);
+    expect(body).toMatchObject({ error: 'payment-required' });
+    expect(d.isUnlocked).toHaveBeenCalledWith('user-1', CHART_ID);
+    expect(d.consumeGeneration).not.toHaveBeenCalled();
+    expect(d.generate).not.toHaveBeenCalled();
+  });
+
+  it('a cached reading loads without checking payment', async () => {
+    const d = deps({
+      isUnlocked: vi.fn(async () => false),
+      findReading: vi.fn(async () => ({
+        content: sampleReading(),
+        created_at: '2026-11-18T00:00:00Z',
+      })),
+    });
+    const { res, body } = await call(d, post({ chartId: CHART_ID, payload }));
+    expect(res.status).toBe(200);
+    expect(body).toMatchObject({ ok: true, cached: true });
+    expect(d.isUnlocked).not.toHaveBeenCalled();
   });
 
   it('429 when the daily limit is used up', async () => {

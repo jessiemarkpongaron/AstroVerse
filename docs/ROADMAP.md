@@ -103,6 +103,10 @@ its acceptance items are checked.
 Everything is free. Voluntary tips instead: `/support` shows the owner's InstaPay QR
 (`public/images/gcash-qr.png`, works with GCash, Maya and banks); nothing is unlocked. Resume
 M11 only if paid features (e.g. the AI reading) are wanted.
+
+**Interim (2026-11-29): paid AI reading by QR, approved by hand.** ₱99 unlocks AI readings for
+one chart: pay by the same QR, enter the reference number, the owner approves on `/admin`
+(`payments` table). PayMongo would replace the manual approval if volume grows.
 - [ ] `create-checkout` + `paymongo-webhook` functions (signature verification)
 - [ ] `purchases` table, entitlement checks, Pricing page, receipt email
 

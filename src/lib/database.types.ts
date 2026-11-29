@@ -76,6 +76,51 @@ export type Database = {
           },
         ];
       };
+      payments: {
+        Row: {
+          amount_pesos: number;
+          chart_id: string;
+          created_at: string;
+          id: string;
+          product: string;
+          reference: string;
+          reviewed_at: string | null;
+          status: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_pesos: number;
+          chart_id: string;
+          created_at?: string;
+          id?: string;
+          product?: string;
+          reference: string;
+          reviewed_at?: string | null;
+          status?: string;
+          user_id: string;
+        };
+        Update: {
+          amount_pesos?: number;
+          chart_id?: string;
+          created_at?: string;
+          id?: string;
+          product?: string;
+          reference?: string;
+          reviewed_at?: string | null;
+          status?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'payments_chart_id_fkey';
+            columns: ['chart_id'];
+            isOneToOne: false;
+            referencedRelation: 'charts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -165,6 +210,18 @@ export type Database = {
     };
     Functions: {
       admin_delete_user: { Args: { p_user: string }; Returns: undefined };
+      admin_list_payments: {
+        Args: { p_status?: string };
+        Returns: {
+          amount_pesos: number;
+          created_at: string;
+          email: string;
+          id: string;
+          reference: string;
+          reviewed_at: string;
+          status: string;
+        }[];
+      };
       admin_list_users: {
         Args: { p_limit?: number; p_offset?: number; p_search?: string };
         Returns: {
@@ -179,14 +236,18 @@ export type Database = {
           total: number;
         }[];
       };
+      admin_review_payment: { Args: { p_approve: boolean; p_payment: string }; Returns: undefined };
       admin_set_banned: { Args: { p_banned: boolean; p_user: string }; Returns: undefined };
       admin_stats: { Args: Record<PropertyKey, never>; Returns: Json };
+      ai_reading_price: { Args: Record<PropertyKey, never>; Returns: number };
+      ai_reading_unlocked: { Args: { p_chart: string; p_user: string }; Returns: boolean };
       consume_reading_generation: {
         Args: { p_limit: number; p_user_id: string };
         Returns: boolean;
       };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      request_reading_unlock: { Args: { p_chart: string; p_reference: string }; Returns: string };
       require_admin: { Args: Record<PropertyKey, never>; Returns: undefined };
     };
     Enums: {
