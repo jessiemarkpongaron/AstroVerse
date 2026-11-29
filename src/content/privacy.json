@@ -1,6 +1,6 @@
 {
   "review": "approved",
-  "updated": "2026-11-22",
+  "updated": "2026-11-29",
   "intro": "Your birth details are personal, and we treat them that way. This page explains, in plain words, what AstroVerse keeps, where it goes, and how you can delete it.",
   "sections": [
     {
@@ -32,6 +32,7 @@
       "heading": "Who can see your data",
       "items": [
         "Only you. Our database is set up so each account can read only its own charts and readings. The AstroVerse team can reach the database only to keep the service running.",
+        "The AstroVerse team can see account emails, sign-in dates and how many charts each account has, to manage accounts and stop misuse. Our admin tools never show your birth details.",
         "We don't sell your data, we don't show ads, and we don't use advertising or tracking cookies."
       ]
     },
