@@ -209,6 +209,18 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_daily_report: {
+        Args: { p_days?: number };
+        Returns: {
+          ai_readings: number;
+          charts: number;
+          day: string;
+          payments_approved: number;
+          payments_sent: number;
+          revenue_pesos: number;
+          signups: number;
+        }[];
+      };
       admin_delete_user: { Args: { p_user: string }; Returns: undefined };
       admin_list_payments: {
         Args: { p_status?: string };

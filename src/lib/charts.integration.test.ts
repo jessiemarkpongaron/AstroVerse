@@ -5,7 +5,14 @@
 import { createClient } from '@supabase/supabase-js';
 import type { BirthInput } from './astro/types.ts';
 import { ChartsError, deleteAccount, deleteChart, listCharts, saveChart } from './charts.ts';
-import { adminDeleteUser, adminListUsers, adminSetBanned, adminStats, isAdmin } from './admin.ts';
+import {
+  adminDailyReport,
+  adminDeleteUser,
+  adminListUsers,
+  adminSetBanned,
+  adminStats,
+  isAdmin,
+} from './admin.ts';
 import type { Database } from './database.types.ts';
 import type { AppSupabaseClient } from './supabase.ts';
 
@@ -163,6 +170,9 @@ describe.skipIf(!URL || !ANON || !SERVICE)('charts against local Supabase', () =
     expect(await isAdmin(boss)).toBe(true);
     expect(await isAdmin(gail)).toBe(false);
 
+    const report = await adminDailyReport(boss, 7);
+    expect(report).toHaveLength(7);
+    expect(report[0]?.charts).toBeGreaterThanOrEqual(1); // gail's chart, saved today
     const stats = await adminStats(boss);
     expect(stats.users).toBeGreaterThanOrEqual(2);
     const { users, total } = await adminListUsers(boss, `gail-${run}`, 0);

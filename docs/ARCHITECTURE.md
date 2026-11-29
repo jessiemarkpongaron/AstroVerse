@@ -185,6 +185,10 @@ purchases  (id uuid pk, user_id uuid, chart_id uuid, product text,
   metadata and chart counts only, never birth data; admins can't be banned or deleted. Client:
   `src/lib/admin.ts`, page `src/pages/AdminPage.tsx` (link on My charts for admins; robots
   Disallow). Tests: `supabase/tests/database/admin.test.sql`, integration test, `AdminPage.test.tsx`.
+  **Daily report** (`20261130000000_admin_daily_report.sql`): `admin_daily_report(days ≤ 90)` →
+  one row per Philippine day (sign-ups, charts, AI readings, payments sent/approved, revenue by
+  approval day); counts of rows still present. UI `src/components/Admin/DailyReport.tsx` (7/30
+  days, totals, CSV download).
 - **Paid AI readings (manual QR):** `20261129120000_payments.sql`. `payments (user_id, chart_id,
   amount_pesos, reference, status pending|approved|rejected)`; users read their own rows only and
   write through `request_reading_unlock(chart, reference)` (own chart, server price, reference

@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router';
+import { DailyReport } from '../components/Admin/DailyReport.tsx';
 import { useAuth } from '../hooks/useAuth.ts';
 import {
   ADMIN_PAGE_SIZE,
@@ -299,6 +300,8 @@ export function AdminPage() {
           )}
         </section>
       )}
+
+      {client && <DailyReport client={client} />}
 
       <section aria-labelledby="admin-users" className="space-y-3">
         <h2 id="admin-users" className="text-lg font-semibold">

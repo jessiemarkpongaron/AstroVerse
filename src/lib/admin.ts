@@ -108,3 +108,47 @@ export async function adminDeleteUser(client: AppSupabaseClient, userId: string)
   const { error } = await client.rpc('admin_delete_user', { p_user: userId });
   if (error) fail(error);
 }
+
+export interface DailyReportRow {
+  day: string;
+  signups: number;
+  charts: number;
+  ai_readings: number;
+  payments_sent: number;
+  payments_approved: number;
+  revenue_pesos: number;
+}
+
+/** One row per Philippine day, newest first (counts only). */
+export async function adminDailyReport(
+  client: AppSupabaseClient,
+  days: number,
+): Promise<DailyReportRow[]> {
+  const { data, error } = await client.rpc('admin_daily_report', { p_days: days });
+  if (error) fail(error);
+  return (data ?? []).map((r) => ({
+    day: r.day,
+    signups: Number(r.signups),
+    charts: Number(r.charts),
+    ai_readings: Number(r.ai_readings),
+    payments_sent: Number(r.payments_sent),
+    payments_approved: Number(r.payments_approved),
+    revenue_pesos: Number(r.revenue_pesos),
+  }));
+}
+
+export const DAILY_REPORT_COLUMNS = [
+  ['signups', 'Sign-ups'],
+  ['charts', 'Charts'],
+  ['ai_readings', 'AI readings'],
+  ['payments_sent', 'Payments sent'],
+  ['payments_approved', 'Approved'],
+  ['revenue_pesos', 'Revenue (₱)'],
+] as const satisfies readonly (readonly [keyof DailyReportRow, string])[];
+
+/** CSV with a header row; dates as YYYY-MM-DD so spreadsheets sort them. */
+export function dailyReportCsv(rows: readonly DailyReportRow[]): string {
+  const header = ['Date', ...DAILY_REPORT_COLUMNS.map(([, label]) => label)];
+  const lines = rows.map((r) => [r.day, ...DAILY_REPORT_COLUMNS.map(([k]) => String(r[k]))]);
+  return [header, ...lines].map((cols) => cols.join(',')).join('\n') + '\n';
+}

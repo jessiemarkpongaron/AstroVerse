@@ -9,6 +9,7 @@ const admin = vi.hoisted(() => ({
   adminListUsers: vi.fn(),
   adminSetBanned: vi.fn(),
   adminDeleteUser: vi.fn(),
+  adminDailyReport: vi.fn(),
 }));
 vi.mock('../lib/admin.ts', async (orig) => ({
   ...(await orig<typeof import('../lib/admin.ts')>()),
@@ -52,6 +53,17 @@ beforeEach(() => {
   admin.adminListUsers.mockResolvedValue({ users: [gail, me], total: 2 });
   admin.adminSetBanned.mockResolvedValue(undefined);
   admin.adminDeleteUser.mockResolvedValue(undefined);
+  admin.adminDailyReport.mockImplementation(async (_c: unknown, days: number) =>
+    Array.from({ length: days }, (_, i) => ({
+      day: `2026-11-${String(30 - i).padStart(2, '0')}`,
+      signups: i === 1 ? 3 : 0,
+      charts: i === 1 ? 2 : 0,
+      ai_readings: 0,
+      payments_sent: i === 1 ? 1 : 0,
+      payments_approved: i === 1 ? 1 : 0,
+      revenue_pesos: i === 1 ? 99 : 0,
+    })),
+  );
   pay.adminListPayments.mockResolvedValue([]);
   pay.adminReviewPayment.mockResolvedValue(undefined);
 });
@@ -170,6 +182,22 @@ describe('Admin payments', () => {
     const totals = await screen.findByRole('region', { name: 'Totals' });
     expect(within(totals).getByText('Revenue (₱)').nextSibling).toHaveTextContent('396');
     expect(screen.getByText('No payments waiting.')).toBeInTheDocument();
+  });
+});
+
+describe('Daily report', () => {
+  it('shows one row per day with totals, and switches to 30 days', async () => {
+    render(renderApp(signedIn(), '/admin'));
+    const report = await screen.findByRole('region', { name: 'Daily report' });
+    const table = await within(report).findByRole('table');
+    expect(within(table).getAllByRole('row')).toHaveLength(1 + 7 + 1); // header, days, total
+    const sat = within(table).getByRole('row', { name: /Sun, Nov 29/ });
+    expect(sat).toHaveTextContent('Sun, Nov 29320119');
+    const total = within(table).getByRole('row', { name: /Total/ });
+    expect(total).toHaveTextContent('Total320119');
+    fireEvent.click(within(report).getByRole('button', { name: '30 days' }));
+    await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(1 + 30 + 1));
+    expect(admin.adminDailyReport).toHaveBeenLastCalledWith(expect.anything(), 30);
   });
 });
 
