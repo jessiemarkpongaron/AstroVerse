@@ -96,6 +96,9 @@ insert into public.admins (user_id) select id from auth.users where email = 'YOU
 Then My charts shows an "Admin dashboard" link. Remove an admin with
 `delete from public.admins where user_id = '…';`. Only the SQL Editor can change this list.
 
+The admin page links to **How the site works** (`/how-it-works`, admins only): a guide to every
+page and link. Its text lives in `src/content/howItWorks.ts`.
+
 ### Morning report email (daily-report Edge Function)
 
 Every day at 8:00 AM Philippine time, pg_cron calls `daily-report`, which emails yesterday's

@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Navigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { DailyReport } from '../components/Admin/DailyReport.tsx';
 import { useAuth } from '../hooks/useAuth.ts';
 import {
@@ -156,6 +156,11 @@ export function AdminPage() {
         <h1 className="text-2xl font-bold tracking-tight">Admin</h1>
         <p className="text-sm text-slate-600 dark:text-slate-400">
           Accounts and totals. Birth details stay private and are not shown here.
+        </p>
+        <p>
+          <Link to="/how-it-works" className="text-sm text-gold-dark underline dark:text-gold">
+            How the site works
+          </Link>
         </p>
       </header>
 

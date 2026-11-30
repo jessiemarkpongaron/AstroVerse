@@ -14,6 +14,7 @@ import { SignsIndexPage } from './pages/SignsIndexPage.tsx';
 import { HoroscopeIndexPage } from './pages/HoroscopeIndexPage.tsx';
 import { HoroscopePage } from './pages/HoroscopePage.tsx';
 import { AdminPage } from './pages/AdminPage.tsx';
+import { HowItWorksPage } from './pages/HowItWorksPage.tsx';
 import { PrivacyPage } from './pages/PrivacyPage.tsx';
 import { TermsPage } from './pages/TermsPage.tsx';
 import { SupportPage } from './pages/SupportPage.tsx';
@@ -101,6 +102,7 @@ export function App() {
         <Route path="auth/callback" element={<AuthCallbackPage />} />
         <Route path="charts" element={<MyChartsPage />} />
         <Route path="admin" element={<AdminPage />} />
+        <Route path="how-it-works" element={<HowItWorksPage />} />
         {aiReadingsEnabled() && (
           <Route
             path="charts/:chartId/reading"

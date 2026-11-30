@@ -185,6 +185,10 @@ purchases  (id uuid pk, user_id uuid, chart_id uuid, product text,
   metadata and chart counts only, never birth data; admins can't be banned or deleted. Client:
   `src/lib/admin.ts`, page `src/pages/AdminPage.tsx` (link on My charts for admins; robots
   Disallow). Tests: `supabase/tests/database/admin.test.sql`, integration test, `AdminPage.test.tsx`.
+  **How the site works (`/how-it-works`):** team guide to every page and link, linked from the
+  admin page. Static text in `src/content/howItWorks.ts`, page `src/pages/HowItWorksPage.tsx`,
+  shown only to admins by `src/components/Admin/AdminOnly.tsx` (a visibility gate; the page holds
+  no private data). Robots Disallow, not in the sitemap. Update the content when links change.
   **Daily report** (`20261130000000_admin_daily_report.sql`): `admin_daily_report(days ≤ 90)` →
   one row per Philippine day (sign-ups, charts, AI readings, payments sent/approved, revenue by
   approval day); counts of rows still present. UI `src/components/Admin/DailyReport.tsx` (7/30
